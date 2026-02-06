@@ -1,0 +1,265 @@
+<index.html> 
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>San Valentín 💘</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+/* CANVAS DE ESTRELLAS */
+#stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.card {
+  background: white;
+  padding: 40px;
+  border-radius: 25px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  max-width: 360px;
+  position: relative;
+  z-index: 2;
+}
+
+h1 {
+  color: #ff4d6d;
+}
+
+p {
+  color: #555;
+  font-size: 18px;
+  min-height: 60px;
+}
+
+.buttons {
+  margin-top: 30px;
+}
+
+button {
+  padding: 16px 32px;
+  font-size: 16px;
+  border: none;
+  border-radius: 40px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.yes {
+  background: #ff4d6d;
+  color: white;
+  animation: heartbeat 1.2s infinite;
+}
+
+.no {
+  background: #ccc;
+  margin-left: 10px;
+}
+
+@keyframes heartbeat {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.1); }
+  40% { transform: scale(1); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* corazones flotando */
+.heart {
+  position: absolute;
+  bottom: -20px;
+  font-size: 20px;
+  animation: float 6s linear infinite;
+  opacity: 0.7;
+  z-index: 1;
+}
+
+@keyframes float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-110vh); }
+}
+
+/* pantalla final */
+.final {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at bottom, #2b1055, #000);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  z-index: 10;
+  animation: fadeIn 1s ease forwards;
+}
+
+.final h1 {
+  color: #eaeaea;
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.final p {
+  color: #ddd;
+  font-size: 20px;
+  max-width: 700px;
+  text-align: center;
+}
+
+/* galería */
+.gallery {
+  display: flex;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.gallery img {
+  width: 100px;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 18px;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+  transition: transform 0.3s ease;
+}
+
+.gallery img:hover {
+  transform: scale(1.1);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="card" id="card">
+  <h1>💖 Hola, quesito 💖</h1>
+  <p id="text">¿Quieres ser mi San Valentín? 🌹</p>
+
+  <div class="buttons">
+    <button class="yes" onclick="accept()">obvio bobo 💘</button>
+    <button class="no" id="noBtn" onclick="killNo()">no, soy mala</button>
+  </div>
+</div>
+
+<!-- PANTALLA FINAL -->
+<div class="final" id="final">
+  <h1>💘 OUUU YEAHHH 💘</h1>
+  <p>
+    La pasaremos increible te amo, gracias por confiar en mi, amarme y apoyarme,
+    espero pasar una gran parte de mi vida a tu lado hasta poderte regalar
+    mi apellido en la forma de un anillo de papel :)
+  </p>
+
+  <div class="gallery">
+    <img src="foto1.jpg">
+    <img src="foto2.jpg">
+    <img src="foto3.jpg">
+  </div>
+</div>
+
+<audio id="song" src="cancion.mp3"></audio>
+
+<script>
+/* ESTRELLAS */
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+let stars = [];
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resize);
+resize();
+
+for (let i = 0; i < 180; i++) {
+  stars.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.5,
+    s: Math.random() * 0.6 + 0.2
+  });
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "white";
+  stars.forEach(star => {
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+    ctx.fill();
+    star.y += star.s;
+    if (star.y > canvas.height) star.y = 0;
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* BOTÓN NO */
+let noClicks = 0;
+function killNo() {
+  const noBtn = document.getElementById("noBtn");
+  noClicks++;
+  noBtn.style.transform = `scale(${1 - noClicks * 0.2})`;
+  noBtn.style.opacity = `${1 - noClicks * 0.2}`;
+  if (noClicks >= 4) noBtn.remove();
+}
+
+/* SÍ */
+function accept() {
+  const song = document.getElementById("song");
+  song.volume = 0;
+  song.play();
+
+  let vol = 0;
+  let fade = setInterval(() => {
+    vol += 0.05;
+    song.volume = Math.min(vol, 1);
+    if (vol >= 1) clearInterval(fade);
+  }, 150);
+
+  confetti({ particleCount: 250, spread: 120, origin: { y: 0.6 } });
+
+  let end = Date.now() + 3500;
+  (function frame() {
+    confetti({ particleCount: 8, angle: 60, spread: 70, origin: { x: 0 }});
+    confetti({ particleCount: 8, angle: 120, spread: 70, origin: { x: 1 }});
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+
+  document.getElementById("final").style.display = "flex";
+}
+
+/* corazones */
+setInterval(() => {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerText = "💖";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.animationDuration = (4 + Math.random() * 3) + "s";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 7000);
+}, 400);
+</script>
+
+</body>
+</html>
